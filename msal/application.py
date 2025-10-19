@@ -596,7 +596,7 @@ class ClientApplication(object):
             now = time.time()
             for entry in matches:
                 expires_in = int(entry["expires_on"]) - now
-                if expires_in < 5*60:
+                if expires_in < 60*5:
                     continue  # Removal is not necessary, it will be overwritten
                 logger.debug("Cache hit an AT")
                 return {  # Mimic a real response
