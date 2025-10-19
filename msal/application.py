@@ -761,41 +761,6 @@ class PublicClientApplication(ClientApplication):  # browser app or mobile app
                 },
             **kwargs)
 
-    def acquire_token_by_username_password(
-            self, username, password, scopes, **kwargs):
-        """Gets a token for a given resource via user credentials.
-
-        See this page for constraints of Username Password Flow.
-        https://github.com/AzureAD/microsoft-authentication-library-for-python/wiki/Username-Password-Authentication
-
-        :param str username: Typically a UPN in the form of an email address.
-        :param str password: The password.
-        :param list[str] scopes:
-            Scopes requested to access a protected API (a resource).
-
-        :return: A dict representing the json response from AAD:
-
-            - A successful response would contain "access_token" key,
-            - an error response would contain "error" and usually "error_description".
-        """
-        scopes = decorate_scope(scopes, self.client_id)
-        headers = {
-            CLIENT_REQUEST_ID: _get_new_correlation_id(),
-            CLIENT_CURRENT_TELEMETRY: _build_current_telemetry_request_header(
-                self.ACQUIRE_TOKEN_BY_USERNAME_PASSWORD_ID),
-            }
-        if not self.authority.is_adfs:
-            user_realm_result = self.authority.user_realm_discovery(
-                username, correlation_id=headers[CLIENT_REQUEST_ID])
-            if user_realm_result.get("account_type") == "Federated":
-                return self._acquire_token_by_username_password_federated(
-                    user_realm_result, username, password, scopes=scopes,
-                    headers=headers, **kwargs)
-        return self.client.obtain_token_by_username_password(
-                username, password, scope=scopes,
-                headers=headers,
-                **kwargs)
-
     def _acquire_token_by_username_password_federated(
             self, user_realm_result, username, password, scopes=None, **kwargs):
         wstrust_endpoint = {}
