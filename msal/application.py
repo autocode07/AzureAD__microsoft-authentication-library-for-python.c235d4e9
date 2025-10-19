@@ -415,13 +415,6 @@ class ClientApplication(object):
                 TokenCache.AuthorityType.ADFS, TokenCache.AuthorityType.MSSTS)]
 
     def _get_authority_aliases(self, instance):
-        if not self.authority_groups:
-            resp = self.http_client.get(
-                "https://login.microsoftonline.com/common/discovery/instance?api-version=1.1&authorization_endpoint=https://login.microsoftonline.com/common/oauth2/authorize",
-                headers={'Accept': 'application/json'})
-            resp.raise_for_status()
-            self.authority_groups = [
-                set(group['aliases']) for group in json.loads(resp.text)['metadata']]
         for group in self.authority_groups:
             if instance in group:
                 return [alias for alias in group if alias != instance]
