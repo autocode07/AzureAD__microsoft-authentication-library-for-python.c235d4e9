@@ -223,7 +223,7 @@ class BaseClient(object):
         return sequence  # as-is
 
 
-class Client(BaseClient):  # We choose to implement all 4 grants in 1 class
+class Client():  # We choose to implement all 4 grants in 1 class
     """This is the main API for oauth2 client.
 
     Its methods define and document parameters mentioned in OAUTH2 RFC 6749.

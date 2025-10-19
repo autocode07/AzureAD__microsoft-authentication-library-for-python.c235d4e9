@@ -652,39 +652,11 @@ class ClientApplication(object):
                 "environment": environment, "client_id": self.client_id})
         return apps[0] if apps else {}
 
-    def _acquire_token_silent_by_finding_specific_refresh_token(
-            self, authority, scopes, query,
-            rt_remover=None, break_condition=lambda response: False,
-            force_refresh=False, correlation_id=None, **kwargs):
-        matches = self.token_cache.find(
-            self.token_cache.CredentialType.REFRESH_TOKEN,
-            # target=scopes,  # AAD RTs are scope-independent
-            query=query)
-        logger.debug("Found %d RTs matching %s", len(matches), query)
-        client = self._build_client(self.client_credential, authority)
-
-        response = None  # A distinguishable value to mean cache is empty
-        for entry in matches:
-            logger.debug("Cache attempts an RT")
-            response = client.obtain_token_by_refresh_token(
-                entry, rt_getter=lambda token_item: token_item["secret"],
-                on_removing_rt=rt_remover or self.token_cache.remove_rt,
-                scope=scopes,
-                headers={
-                    CLIENT_REQUEST_ID: correlation_id or _get_new_correlation_id(),
-                    CLIENT_CURRENT_TELEMETRY: _build_current_telemetry_request_header(
-                        self.ACQUIRE_TOKEN_SILENT_ID, force_refresh=force_refresh),
-                    },
-                **kwargs)
-            if "error" not in response:
-                return response
-            logger.debug("Refresh failed. {error}: {error_description}".format(
-                error=response.get("error"),
-                error_description=response.get("error_description"),
-                ))
-            if break_condition(response):
-                break
-        return response  # Returns the latest error (if any), or just None
+    def _acquire_token_silent_by_finding_specific_refresh_token(self, authority,
+        scopes, query, rt_remover=None, break_condition=lambda response: False,
+        force_refresh=False, correlation_id=None, **kwargs):
+        """TODO: Implement this function"""
+        pass
 
     def _validate_ssh_cert_input_data(self, data):
         if data.get("token_type") == "ssh-cert":
