@@ -437,16 +437,6 @@ class ClientApplication(object):
             "environment": home_account["environment"],
             "home_account_id": home_account["home_account_id"],}  # realm-independent
         app_metadata = self._get_app_metadata(home_account["environment"])
-        # Remove RTs/FRTs, and they are realm-independent
-        for rt in [rt for rt in self.token_cache.find(
-                TokenCache.CredentialType.REFRESH_TOKEN, query=owned_by_home_account)
-                # Do RT's app ownership check as a precaution, in case family apps
-                # and 3rd-party apps share same token cache, although they should not.
-                if rt["client_id"] == self.client_id or (
-                    app_metadata.get("family_id")  # Now let's settle family business
-                    and rt.get("family_id") == app_metadata["family_id"])
-                ]:
-            self.token_cache.remove_rt(rt)
         for at in self.token_cache.find(  # Remove ATs
                 # Regardless of realm, b/c we've removed realm-independent RTs anyway
                 TokenCache.CredentialType.ACCESS_TOKEN, query=owned_by_home_account):
