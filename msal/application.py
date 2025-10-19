@@ -216,6 +216,8 @@ class ClientApplication(object):
             default_headers['x-app-ver'] = self.app_version
         default_body = {"client_info": 1}
         if isinstance(client_credential, dict):
+            default_body['client_secret'] = client_credential
+        else:
             assert ("private_key" in client_credential
                     and "thumbprint" in client_credential)
             headers = {}
@@ -228,8 +230,6 @@ class ClientApplication(object):
                 audience=authority.token_endpoint, issuer=self.client_id,
                 additional_claims=self.client_claims or {})
             client_assertion_type = Client.CLIENT_ASSERTION_TYPE_JWT
-        else:
-            default_body['client_secret'] = client_credential
         server_configuration = {
             "authorization_endpoint": authority.authorization_endpoint,
             "token_endpoint": authority.token_endpoint,
