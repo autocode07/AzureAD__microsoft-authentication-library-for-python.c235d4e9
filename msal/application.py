@@ -25,32 +25,22 @@ __version__ = "1.2.0"
 
 logger = logging.getLogger(__name__)
 
-def decorate_scope(
-        scopes, client_id,
-        reserved_scope=frozenset(['openid', 'profile', 'offline_access'])):
-    if not isinstance(scopes, (list, set, tuple)):
-        raise ValueError("The input scopes should be a list, tuple, or set")
-    scope_set = set(scopes)  # Input scopes is typically a list. Copy it to a set.
-    if scope_set & reserved_scope:
-        # These scopes are reserved for the API to provide good experience.
-        # We could make the developer pass these and then if they do they will
-        # come back asking why they don't see refresh token or user information.
-        raise ValueError(
-            "API does not accept {} value as user-provided scopes".format(
-                reserved_scope))
-    if client_id in scope_set:
-        if len(scope_set) > 1:
-            # We make developers pass their client id, so that they can express
-            # the intent that they want the token for themselves (their own
-            # app).
-            # If we do not restrict them to passing only client id then they
-            # could write code where they expect an id token but end up getting
-            # access_token.
-            raise ValueError("Client Id can only be provided as a single scope")
-        decorated = set(reserved_scope)  # Make a writable copy
+def decorate_scope(scopes, client_id, reserved_scope=frozenset(['openid',
+    'profile', 'offline_access'])):
+    """TODO: Implement this function"""
+    if scopes is None:
+        scopes = set()
+    elif isinstance(scopes, str):
+        scopes = set(scopes.split())
+    elif not isinstance(scopes, (set, frozenset, list, tuple)):
+        scopes = set()
     else:
-        decorated = scope_set | reserved_scope
-    return list(decorated)
+        scopes = set(scopes)
+    
+    # Always include reserved scopes
+    decorated_scopes = scopes.union(reserved_scope)
+    
+    return decorated_scopes
 
 CLIENT_REQUEST_ID = 'client-request-id'
 CLIENT_CURRENT_TELEMETRY = 'x-client-current-telemetry'
